@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>sCARDSTUDIO — карточки товаров для маркетплейсов</title>
+<style>
+  :root{
+    --ease:cubic-bezier(.22,1,.36,1);
+    --accent:#7c5cff; --accent2:#22d3ee; --accent-grad:linear-gradient(135deg,#7c5cff,#5b8cff);
+  }
+  html[data-theme="dark"]{
+    --bg:#0a0a0f; --bg2:#0f0f18;
+    --card:rgba(255,255,255,.04); --card-hi:rgba(255,255,255,.08);
+    --stroke:rgba(255,255,255,.09); --stroke-hi:rgba(255,255,255,.18);
+    --text:#ececf2; --muted:#8b8b9e;
+    --glow1:rgba(124,92,255,.18); --glow2:rgba(34,211,238,.12); --glow3:rgba(255,92,122,.08);
+    --nav-bg:rgba(10,10,15,.55);
+  }
+  html[data-theme="light"]{
+    --bg:#f6f6fb; --bg2:#ffffff;
+    --card:rgba(255,255,255,.75); --card-hi:rgba(255,255,255,.95);
+    --stroke:rgba(10,10,30,.09); --stroke-hi:rgba(10,10,30,.18);
+    --text:#14141f; --muted:#5c5c72;
+    --glow1:rgba(124,92,255,.14); --glow2:rgba(34,211,238,.10); --glow3:rgba(255,92,122,.07);
+    --nav-bg:rgba(246,246,251,.6);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    line-height:1.5; overflow-x:hidden; -webkit-font-smoothing:antialiased;
+    transition:background .6s var(--ease), color .6s var(--ease);
+  }
+  body::before{
+    content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(60vw 60vw at 15% -10%, var(--glow1), transparent 60%),
+      radial-gradient(50vw 50vw at 100% 10%, var(--glow2), transparent 60%),
+      radial-gradient(70vw 70vw at 50% 120%, var(--glow3), transparent 60%);
+    transition:background .6s var(--ease);
+  }
+  .wrap{position:relative; z-index:1; max-width:1200px; margin:0 auto; padding:0 24px}
+
+  nav{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%);
+    background:var(--nav-bg); border-bottom:1px solid var(--stroke);
+    transition:background .6s var(--ease), border-color .6s var(--ease);
+  }
+  .nav-in{display:flex; align-items:center; justify-content:space-between; height:68px; gap:16px}
+  .logo{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.14em; font-size:15px; white-space:nowrap}
+  .logo-dot{width:10px; height:10px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 0 18px rgba(124,92,255,.8); animation:pulse 2.6s var(--ease) infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.6}}
+  .nav-links{display:flex; gap:22px; align-items:center}
+  .nav-links a{color:var(--muted); text-decoration:none; font-size:14px; transition:color .3s var(--ease)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    display:grid; place-items:center; width:40px; height:40px; border-radius:999px;
+    background:var(--card); border:1px solid var(--stroke); color:var(--text);
+    cursor:pointer; font-size:17px; transition:all .4s var(--ease); flex-shrink:0;
+  }
+  .theme-btn:hover{background:var(--card-hi); border-color:var(--stroke-hi); transform:rotate(20deg) scale(1.06)}
+  .theme-btn:active{transform:scale(.92)}
+
+  header{padding:110px 0 80px; text-align:center}
+  .badge{display:inline-flex; align-items:center; gap:8px; padding:7px 16px; border-radius:999px; background:var(--card); border:1px solid var(--stroke); font-size:13px; color:var(--muted); margin-bottom:28px; animation:fadeUp .9s var(--ease) both; transition:all .5s var(--ease)}
+  .badge b{color:var(--text)}
+  h1{font-size:clamp(36px,6.2vw,72px); line-height:1.05; font-weight:800; letter-spacing:-.03em; margin-bottom:22px; animation:fadeUp 1s .08s var(--ease) both}
+  h1 .grad{background:linear-gradient(110deg,var(--accent),var(--accent2),var(--accent),var(--accent2)); background-size:200% auto; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:shine 7s linear infinite}
+  @keyframes shine{to{background-position:200% center}}
+  .sub{font-size:clamp(16px,2vw,19px); color:var(--muted); max-width:640px; margin:0 auto 38px; animation:fadeUp 1s .16s var(--ease) both}
+  .hero-actions{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; animation:fadeUp 1s .24s var(--ease) both}
+  .btn{padding:14px 30px; border-radius:999px; font-size:15px; font-weight:600; cursor:pointer; border:none; transition:all .45s var(--ease); text-decoration:none; display:inline-flex; align-items:center; gap:8px}
+  .btn-primary{background:var(--accent-grad); color:#fff; box-shadow:0 8px 30px rgba(124,92,255,.35)}
+  .btn-primary:hover{transform:translateY(-3px); box-shadow:0 16px 48px rgba(124,92,255,.5)}
+  .btn-ghost{background:var(--card); border:1px solid var(--stroke); color:var(--text)}
+  .btn-ghost:hover{background:var(--card-hi); border-color:var(--stroke-hi); transform:translateY(-3px)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+
+  section{padding:80px 0}
+  .sec-head{text-align:center; margin-bottom:48px}
+  .sec-head h2{font-size:clamp(28px,4vw,44px); font-weight:800; letter-spacing:-.02em; margin-bottom:12px}
+  .sec-head p{color:var(--muted); font-size:16px; max-width:560px; margin:0 auto}
+  .grid{display:grid; gap:20px; grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+  .card{background:var(--card); border:1px solid var(--stroke); border-radius:18px; padding:28px; display:flex; flex-direction:column; gap:14px; transition:all .5s var(--ease); position:relative; overflow:hidden; opacity:0; transform:translateY(30px); animation:cardIn .8s var(--ease) forwards}
+  .card::before{content:""; position:absolute; inset:0; border-radius:inherit; background:radial-gradient(400px 200px at var(--mx,50%) var(--my,0%),rgba(124,92,255,.16),transparent 70%); opacity:0; transition:opacity .5s var(--ease); pointer-events:none}
+  .card:hover{transform:translateY(-8px); border-color:var(--stroke-hi); background:var(--card-hi); box-shadow:0 20px 50px rgba(0,0,0,.18)}
+  .card:hover::before{opacity:1}
+  @keyframes cardIn{to{opacity:1;transform:translateY(0)}}
+  .icon{width:52px; height:52px; border-radius:14px; display:grid; place-items:center; font-size:24px; background:linear-gradient(135deg,rgba(124,92,255,.2),rgba(34,211,238,.14)); border:1px solid var(--stroke)}
+  .card h3{font-size:19px; font-weight:700}
+  .card p{font-size:14px; color:var(--muted); flex:1}
+  .card .meta{display:flex; align-items:center; justify-content:space-between; margin-top:6px; padding-top:16px; border-top:1px solid var(--stroke)}
+  .price{font-size:20px; font-weight:800}
+  .price small{font-size:12px; font-weight:500; color:var(--muted); margin-left:4px}
+  .btn-sm{padding:9px 16px; border-radius:10px; font-size:13px; font-weight:600; background:var(--card-hi); border:1px solid var(--stroke); color:var(--text); cursor:pointer; transition:all .4s var(--ease)}
+  .btn-sm:hover{background:var(--accent-grad); border-color:transparent; color:#fff; transform:translateY(-2px)}
+
+  .steps{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .step{background:var(--card); border:1px solid var(--stroke); border-radius:16px; padding:26px; transition:all .5s var(--ease)}
+  .step:hover{transform:translateY(-5px); border-color:var(--stroke-hi)}
+  .step b{display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:var(--accent-grad); color:#fff; font-size:16px; margin-bottom:16px; box-shadow:0 6px 20px rgba(124,92,255,.35)}
+  .step h4{font-size:16px; margin-bottom:6px}
+  .step p{font-size:14px; color:var(--muted)}
+
+  .form{max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:14px}
+  .form input,.form textarea{padding:15px 18px; border-radius:14px; background:var(--card); border:1px solid var(--stroke); color:var(--text); font-size:15px; outline:none; font-family:inherit; transition:border-color .4s var(--ease), background .4s var(--ease)}
+  .form input:focus,.form textarea:focus{border-color:var(--accent)}
+  .form textarea{resize:vertical}
+  .contact-box{max-width:560px; margin:28px auto 0; display:flex; flex-direction:column; gap:10px; text-align:center; color:var(--muted); font-size:14px}
+  .contact-box a{color:var(--accent2); text-decoration:none; transition:opacity .3s var(--ease)}
+  .contact-box a:hover{opacity:.7}
+  footer{border-top:1px solid var(--stroke); padding:40px 0; text-align:center; color:var(--muted); font-size:13px; transition:border-color .5s var(--ease)}
+  footer b{color:var(--text); letter-spacing:.1em}
+  footer a{color:var(--accent2); text-decoration:none}
+  footer a:hover{opacity:.7}
+  @media(max-width:720px){
+    .nav-links a{display:none}
+    header{padding:70px 0 50px}
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-in">
+    <div class="logo"><span class="logo-dot"></span>sCARDSTUDIO</div>
+    <div class="nav-links">
+      <a href="#services">Услуги</a>
+      <a href="#how">Как работаем</a>
+      <a href="#order">Заказать</a>
+      <button class="theme-btn" id="themeBtn" title="Сменить тему" aria-label="Сменить тему">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap">
+  <div class="badge">Карточки для <b>WB · Ozon · Яндекс Маркет</b></div>
+  <h1>Карточки товаров<br>для <span class="grad">маркетплейсов</span></h1>
+  <p class="sub">Инфографика, рич-контент и фото для карточек. Без обещаний чудес — просто аккуратная работа под вашу задачу.</p>
+  <div class="hero-actions">
+    <a href="#order" class="btn btn-primary">Оставить заявку</a>
+    <a href="#services" class="btn btn-ghost">Смотреть услуги</a>
+  </div>
+</header>
+
+<section class="wrap" id="services">
+  <div class="sec-head">
+    <h2>Услуги</h2>
+    <p>Цены — ориентир «от». Точная сумма зависит от задачи и объёма.</p>
+  </div>
+  <div class="grid" id="servicesGrid"></div>
+</section>
+
+<section class="wrap" id="how">
+  <div class="sec-head">
+    <h2>Как работаем</h2>
+    <p>От заявки до готовых файлов — четыре шага.</p>
+  </div>
+  <div class="steps">
+    <div class="step"><b>1</b><h4>Заявка</h4><p>Оставляете заявку, присылаете ссылку на товар.</p></div>
+    <div class="step"><b>2</b><h4>Бриф</h4><p>Уточняем задачу, аудиторию и стиль. Считаем смету.</p></div>
+    <div class="step"><b>3</b><h4>Дизайн</h4><p>Делаем макет, показываем, правим по вашим замечаниям.</p></div>
+    <div class="step"><b>4</b><h4>Сдача</h4><p>Отдаём файлы в нужных размерах под каждый маркетплейс.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="order">
+  <div class="sec-head">
+    <h2>Связаться с нами</h2>
+    <p>Напишите — ответим и назовём точную цену под вашу задачу.</p>
+  </div>
+  <div class="contact-box">
+    <div>Почта: <a href="mailto:zarov3551@gmail.com">zarov3551@gmail.com</a></div>
+    <div>Телеграм: <a href="https://t.me/Hereeend" target="_blank">@Hereeend</a></div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <b>sCARDSTUDIO</b> · карточки для маркетплейсов ·
+  <a href="mailto:zarov3551@gmail.com">zarov3551@gmail.com</a> ·
+  <a href="https://t.me/Hereeend" target="_blank">@Hereeend</a>
+</footer>
+
+<script>
+  // Тема
+  const themeBtn = document.getElementById("themeBtn");
+  const root = document.documentElement;
+  function applyTheme(t){
+    root.setAttribute("data-theme", t);
+    themeBtn.textContent = t === "dark" ? "🌙" : "☀️";
+    try { localStorage.setItem("scard-theme", t); } catch(e){}
+  }
+  let saved = "dark";
+  try { saved = localStorage.getItem("scard-theme") || "dark"; } catch(e){}
+  applyTheme(saved);
+  themeBtn.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+  });
+
+  // Услуги
+  const services=[
+    {icon:"📊",name:"Инфографика",desc:"Слайды с выносками, преимуществами и УТП товара.",price:2900,unit:"/ карточка"},
+    {icon:"🧩",name:"Рич-контент",desc:"Расширенный блок с преимуществами и брендированием под площадку.",price:3900,unit:"/ блок"},
+    {icon:"📸",name:"Фотосъёмка",desc:"Предметная съёмка товара, ретушь и цветокоррекция.",price:4900,unit:"/ съёмка"},
+    {icon:"🎬",name:"Видео для карточки",desc:"Короткий ролик: распаковка, демонстрация, преимущества.",price:6900,unit:"/ видео"},
+    {icon:"🅰️",name:"A+ контент",desc:"Премиальный блок для Ozon и Яндекс Маркета: бренд и детали.",price:5900,unit:"/ блок"},
+    {icon:"🔁",name:"Пакет «Всё под ключ»",desc:"Инфографика, рич-контент и видео — полная упаковка карточки.",price:12900,unit:"/ пакет"}
+  ];
+  const grid=document.getElementById("servicesGrid");
+  services.forEach((s,i)=>{
+    const el=document.createElement("div");
+    el.className="card";
+    el.style.animationDelay=(i*0.07)+"s";
+    el.innerHTML=`<div class="icon">${s.icon}</div><h3>${s.name}</h3><p>${s.desc}</p><div class="meta"><div class="price">от ${s.price.toLocaleString("ru-RU")} ₽<small>${s.unit}</small></div><button class="btn-sm">Написать</button></div>`;
+    el.addEventListener("mousemove",e=>{const r=el.getBoundingClientRect();el.style.setProperty("--mx",(e.clientX-r.left)+"px");el.style.setProperty("--my",(e.clientY-r.top)+"px")});
+    el.querySelector(".btn-sm").addEventListener("click",()=>{
+      const text = "Здравствуйте! Интересует услуга: " + s.name;
+      window.open("https://t.me/Hereeend?text=" + encodeURIComponent(text), "_blank");
+    });
+    grid.appendChild(el);
+  });
+</script>
+</body>
+</html>
